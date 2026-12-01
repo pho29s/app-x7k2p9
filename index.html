@@ -211,7 +211,12 @@ function startGame() {
   LETTERS.forEach(L => addChoice(L.letter, L.letter, L.color));
   Object.keys(byGid).forEach(id => addChoice(id, byGid[id].label, byGid[id].color));
   g.timer = setInterval(() => { g.left--; document.getElementById('gTime').textContent = g.left; if (g.left <= 0) endGame(); }, 1000);
+  buildDeck();
   nextQ();
+}
+function buildDeck() {
+  g.deck = shuffle(SOUNDS29.map(S => ({ key: S.key, gid: S.letter }))
+    .concat(EXTRAS.map(E => ({ key: E.key, gid: E.key }))));
 }
 function updHud() { document.getElementById('gScore').textContent = g.ok - g.ng; document.getElementById('gTime').textContent = g.left; }
 function nextQ() {
@@ -219,9 +224,8 @@ function nextQ() {
   g.curType = 'sound';
   let key;
   [...document.getElementById('gChoices').children].forEach(b => b.classList.remove('good', 'bad', 'dim'));
-  const pool = SOUNDS29.map(S => ({ key: S.key, gid: S.letter }))
-    .concat(EXTRAS.map(E => ({ key: E.key, gid: E.key })));
-  const S = pool[Math.floor(Math.random() * pool.length)];
+  if (!g.deck || !g.deck.length) buildDeck(); // 全ての問題を出し切ったら、新しい山を作り直す（ここからは同じ問題が出てもよい）
+  const S = g.deck.pop();
   key = S.key; g.answerGid = S.gid;
   document.getElementById('gQ').textContent = '🔊 文字音が聞こえた文字は？';
   g.curKey = key;
@@ -234,10 +238,15 @@ function addChoice(gid, disp, color) {
   document.getElementById('gChoices').appendChild(b);
 }
 function replayQ() { if (g && g.curKey) playKey(g.curKey); }
+const SOUND_GROUPS = [['ck', 'k'], ['gj', 'j']]; // 同じ音のグループ（CとKの「クッ」、GとJの「ジュ」）
+function sameSound(a, b) {
+  if (a === b) return true;
+  return SOUND_GROUPS.some(gr => gr.includes(a) && gr.includes(b));
+}
 function isAcceptable(gid) {
   if (gid === g.answerGid) return true;
   const L = byLetter[gid];
-  return !!(L && L.sounds.includes(g.curKey));
+  return !!(L && L.sounds.some(s => sameSound(s, g.curKey)));
 }
 function pick(btn, gid) {
   if (!g || g.lock) return;
