@@ -100,6 +100,9 @@
   .flagpole { position:absolute; bottom:15px; width:3.5px; height:48px; background:linear-gradient(#a98a6d,#8a7160); border-radius:2px; z-index:6; }
   .track.mini .flagpole { height:35px; bottom:11px; }
   .flagpole.start { left:16px; } .flagpole.goal { right:16px; }
+  #gTrack .flagpole { transform:translateX(-50%); }
+  #gTrack .flagpole.start { left:18.2%; }
+  #gTrack .flagpole.goal { left:140%; right:auto; }
   .flagpole .flag { position:absolute; top:0; filter:drop-shadow(0 2px 2px rgba(74,53,33,.25)); }
   .flagpole.start .flag { left:3.5px; width:0; height:0; border-top:8px solid transparent; border-bottom:8px solid transparent; border-left:22px solid #3aa655; transform-origin:left center; animation:flagWave 1.1s ease-in-out infinite; }
   .flagpole.goal .flag { right:3.5px; width:23px; height:16px; border:1.5px solid #4a3521; border-radius:2px; background:repeating-conic-gradient(#4a3521 0% 25%,#fff 0% 50%) 0 0/11px 11px; transform-origin:right center; animation:flagWave 1.1s ease-in-out infinite reverse; }
@@ -246,7 +249,7 @@
         <div class="sun2" id="gSun"></div>
         <div class="layer clouds"></div><div class="layer hills"></div><div class="layer trees"></div>
         <div class="ground2"></div><div class="path2"></div><div class="layer flowers"></div>
-        <div class="milestone" style="left:28.5%"><span class="star">⭐</span><div class="post"></div></div><div class="milestone" style="left:48.0%"><span class="star">⭐</span><div class="post"></div></div><div class="milestone" style="left:67.5%"><span class="star">⭐</span><div class="post"></div></div>
+        <div class="milestone" data-wx="29.5" style="left:89%"><span class="star">⭐</span><div class="post"></div></div><div class="milestone" data-wx="53" style="left:161%"><span class="star">⭐</span><div class="post"></div></div><div class="milestone" data-wx="76.5" style="left:232%"><span class="star">⭐</span><div class="post"></div></div>
         <div class="flagpole start"><div class="flag"></div><div class="flaglabel">スタート</div></div>
         <div class="flagpole goal"><div class="flag"></div><div class="flaglabel">ゴール</div></div>
         <div class="runner" id="gRunner"><div class="shadow"></div><span class="dust d1"></span><span class="dust d2"></span><span class="note n1">♪</span><span class="note n2">♪</span><div class="bob"><svg viewBox="0 0 150 130" aria-hidden="true"><defs><linearGradient id="rainbowMain" x1="0" y1="0" x2="1" y2="0"><stop offset="0.00" stop-color="#e23b3b"/><stop offset="0.17" stop-color="#ef7d1a"/><stop offset="0.33" stop-color="#e3b505"/><stop offset="0.50" stop-color="#3aa655"/><stop offset="0.67" stop-color="#2f6fd0"/><stop offset="0.83" stop-color="#7c5cd6"/><stop offset="1.00" stop-color="#ef7fae"/></linearGradient></defs><g class="scarf-tail"><path d="M100 66 C 76 55, 50 62, 24 51 C 15 48, 12 58, 21 62 C 48 74, 74 80, 98 78 Z" fill="url(#rainbowMain)"/></g><g class="leg-b"><rect x="65.5" y="82" width="5.5" height="24" rx="2.7" fill="#e06f14"/><ellipse cx="76" cy="108" rx="10" ry="5.5" fill="#c7431f"/><rect x="66" y="110.5" width="20" height="3.4" rx="1.7" fill="#fff"/></g><ellipse cx="46" cy="52" rx="13" ry="6" fill="#f0a832" transform="rotate(-32 46 52)"/><ellipse cx="44" cy="64" rx="12" ry="5.5" fill="#f5b921" transform="rotate(-8 44 64)"/><ellipse cx="80" cy="60" rx="37" ry="35" fill="#ffd23f"/><ellipse cx="89" cy="76" rx="23" ry="18" fill="#fff3d6"/><path d="M74 28 Q70 15 61 13 Q70 22 70 30 Z" fill="#f0a832"/><path d="M83 25 Q84 11 77 6 Q90 12 89 25 Z" fill="#f5b921"/><path d="M92 27 Q97 15 104 13 Q97 22 97 29 Z" fill="#f0a832"/><g class="wing"><ellipse cx="61" cy="70" rx="16" ry="10" fill="#f0a832" transform="rotate(-22 61 70)"/><path d="M50 75 Q61 81 72 74" stroke="#d98a1f" stroke-width="2.4" fill="none" stroke-linecap="round"/></g><path d="M49 76 Q80 90 111 74 L109 64 Q80 78 51 66 Z" fill="url(#rainbowMain)"/><circle cx="105" cy="72" r="6.5" fill="#e23b3b"/><ellipse cx="96" cy="61" rx="7.5" ry="4.6" fill="#ff9d9d" opacity="0.65"/><g class="eye"><circle cx="97" cy="52" r="5.6" fill="#3a2a1a"/><circle cx="99" cy="50" r="2" fill="#fff"/></g><path d="M111 55 Q127 58 112 65 Q108 60 111 55 Z" fill="#ef7d1a"/><path d="M112 65 Q120 67 113 71 Q109 68 112 65 Z" fill="#e06f14"/><g class="leg-a"><rect x="83.5" y="82" width="5.5" height="24" rx="2.7" fill="#ef7d1a"/><ellipse cx="94" cy="108" rx="10.5" ry="5.8" fill="#e4572e"/><rect x="84" y="110.8" width="21" height="3.6" rx="1.8" fill="#fff"/></g></svg></div></div>
@@ -378,10 +381,22 @@ function setTrackScene(p) {
   const sun = document.getElementById('gSun');
   sun.style.left = (10 + p * 76) + '%';
   sun.style.top = (34 - Math.sin(p * Math.PI) * 20) + '%';
-  const px = (sel, f) => { const el = track.querySelector(sel); if (el) el.style.backgroundPositionX = (-p * f) + 'px'; };
-  px('.clouds', 40); px('.hills', 90); px('.trees', 190); px('.flowers', 320);
+  /* camera-follow world: start wx=6, goal wx=100, screen shows 33 world units.
+     Pho-chan holds ~40% of the screen while the world scrolls past her;
+     the camera stops near the end so she runs into the goal flag and stops. */
+  const SPAN = 33, ANCHOR = 13.2, CAM_MAX = 71.62;
+  const wx = 6 + p * 94;
+  const camX = Math.max(0, Math.min(CAM_MAX, wx - ANCHOR));
+  const sx = w => ((w - camX) / SPAN * 100) + '%';
+  document.getElementById('gRunner').style.left = sx(wx);
+  const fs = track.querySelector('.flagpole.start'); if (fs) fs.style.left = sx(6);
+  const fg = track.querySelector('.flagpole.goal'); if (fg) fg.style.left = sx(100);
+  track.querySelectorAll('.milestone').forEach(m => { m.style.left = sx(parseFloat(m.dataset.wx)); });
+  const unitPx = track.clientWidth / SPAN;
+  const px = (sel, f) => { const el = track.querySelector(sel); if (el) el.style.backgroundPositionX = (-camX * unitPx * f) + 'px'; };
+  px('.clouds', 0.10); px('.hills', 0.28); px('.trees', 0.58); px('.flowers', 1);
   const path = track.querySelector('.path2');
-  if (path) path.style.setProperty('--dash', (-p * 420) + 'px');
+  if (path) path.style.setProperty('--dash', (-camX * unitPx) + 'px');
   const ring = document.getElementById('gRing');
   if (ring) {
     ring.style.strokeDashoffset = (119.4 * p).toFixed(1);
@@ -424,7 +439,6 @@ function startGame() {
   const track = document.getElementById('gTrack');
   track.classList.remove('goal', 'fast', 'go');
   document.getElementById('gTimePill').classList.remove('hurry');
-  document.getElementById('gRunner').style.left = '9%';
   document.getElementById('gRunner').classList.remove('boost', 'stumble');
   track.querySelectorAll('.milestone').forEach(m => m.classList.remove('lit'));
   setTrackScene(0);
@@ -447,7 +461,6 @@ function startGame() {
   const runTick = () => {
     if (!g || g.done) return;
     const p = Math.min(1, (performance.now() - g.startAt) / 60000);
-    document.getElementById('gRunner').style.left = (9 + p * 77) + '%';
     setTrackScene(p);
     if (p < 1) g.raf = requestAnimationFrame(runTick);
   };
@@ -510,7 +523,6 @@ function endGame() {
   cancelAnimationFrame(g.raf);
   g.done = true;
   g.lock = true;
-  document.getElementById('gRunner').style.left = '86%';
   setTrackScene(1);
   document.getElementById('gTrack').classList.add('goal');
   setTimeout(showEnd, 1150);
