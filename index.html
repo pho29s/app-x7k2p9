@@ -6,58 +6,82 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>pho29す 完全版 ― 29音アプリ（ドラフト）</title>
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin:0; font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif; background:#fdf6ec; color:#4a3521; }
-  .wrap { max-width:560px; margin:0 auto; padding:16px 14px 40px; }
-  h1 { font-size:22px; text-align:center; margin:10px 0 2px; }
-  .sub { text-align:center; font-size:13px; color:#8a7160; margin-bottom:8px; }
-  .badge { display:block; width:fit-content; margin:6px auto 12px; background:#e4572e; color:#fff; font-size:12px; padding:3px 12px; border-radius:999px; }
-  .tabs { display:flex; gap:8px; margin-bottom:14px; }
-  .tabs button { flex:1; padding:12px 4px; font-size:15px; font-weight:700; border:2px solid #e8d9c3; background:#fff; border-radius:14px; color:#8a7160; cursor:pointer; }
-  .tabs button.on { background:#ffb703; border-color:#ffb703; color:#4a3521; }
-  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
-  .tile { background:#fff; border:2px solid #eee0cb; border-radius:14px; padding:10px 2px 8px; text-align:center; cursor:pointer; }
-  .tile span { font-size:26px; font-weight:800; text-transform:capitalize; display:block; line-height:1; }
-  .tile small { font-size:10px; color:#8a7160; display:block; margin-top:4px; white-space:nowrap; overflow:hidden; }
-  .tile.on { border-color:#ffb703; background:#fff7e0; }
-  .detail { background:#fff; border:2px solid #eee0cb; border-radius:18px; padding:16px; margin-bottom:14px; text-align:center; }
-  .big { font-size:64px; font-weight:800; line-height:1; }
-  .big .low { font-size:40px; }
-  .ex { font-size:20px; margin:6px 0 2px; }
-  .ex2 { font-size:14px; color:#8a7160; min-height:18px; }
-  .playrow { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
-  .playrow button, .bigbtn { border:none; border-radius:999px; padding:12px 18px; font-size:15px; font-weight:700; cursor:pointer; background:#ffb703; color:#4a3521; }
-  .playrow .namebtn { background:#2f6fd0; color:#fff; }
-  .scard { background:#fff; border:2px solid #eee0cb; border-radius:14px; padding:12px 4px 10px; text-align:center; cursor:pointer; }
-  .scard b { font-size:24px; display:block; }
-  .scard small { font-size:10.5px; color:#8a7160; display:block; margin-top:3px; white-space:nowrap; overflow:hidden; }
-  .note { font-size:12.5px; color:#8a7160; text-align:center; margin:10px 0 14px; line-height:1.7; }
-  .panel { background:#fff; border:2px solid #eee0cb; border-radius:18px; padding:18px 16px; text-align:center; }
-  .q { font-size:19px; font-weight:800; margin:8px 0 4px; }
-  .hud { display:flex; justify-content:space-between; font-size:14px; font-weight:700; color:#8a7160; }
-  .choices { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:14px; }
-  .choices button { padding:12px 2px; font-size:20px; font-weight:800; border:2px solid #eee0cb; background:#fff; border-radius:12px; cursor:pointer; text-transform:capitalize; }
-  .choices button.good { background:#d9f2d0; border-color:#3aa655; }
-  .choices button.bad { background:#fbe0e0; border-color:#e4572e; }
-  .choices button.dim { opacity:.35; }
-  .review { text-align:left; font-size:14px; line-height:1.9; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif; color:#4a3521; min-height:100vh;
+    background:
+      radial-gradient(circle at 10% 6%, rgba(255,183,3,.18) 0 95px, transparent 96px),
+      radial-gradient(circle at 90% 20%, rgba(228,87,46,.10) 0 72px, transparent 73px),
+      radial-gradient(rgba(232,201,160,.32) 1.6px, transparent 1.7px),
+      linear-gradient(180deg,#fff9ef 0%,#fdf0da 55%,#fdeeda 100%);
+    background-size:auto,auto,26px 26px,auto; }
+  .wrap { max-width:560px; margin:0 auto; padding:18px 14px 44px; }
+  .hero { display:flex; align-items:center; gap:12px; justify-content:center; margin:4px 0 2px; }
+  .hero-mascot { --skip:1.15s; width:66px; flex:none; }
+  .hero-mascot .bob { animation-duration:1.15s; }
+  .hero-mascot svg { display:block; width:100%; height:auto; overflow:visible; }
+  h1 { font-size:26px; font-weight:800; margin:0; letter-spacing:.5px; line-height:1.25; }
+  h1 .brand { background:linear-gradient(92deg,#e4572e,#ff8a00 55%,#ffb703); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { font-size:12.5px; color:#97795c; margin-top:3px; line-height:1.55; }
+  .badge { display:block; width:fit-content; margin:10px auto 14px; background:linear-gradient(92deg,#e4572e,#ff7a3d); color:#fff; font-size:11.5px; font-weight:700; padding:4px 14px; border-radius:999px; box-shadow:0 3px 8px rgba(228,87,46,.35); transform:rotate(-1.5deg); }
+  .tabs { display:flex; gap:5px; background:#f6e7cd; padding:5px; border-radius:999px; margin-bottom:16px; box-shadow:inset 0 2px 5px rgba(180,130,60,.20); }
+  .tabs button { flex:1; padding:11px 4px; font-size:15.5px; font-weight:800; border:none; background:transparent; border-radius:999px; color:#a07c55; cursor:pointer; transition:all .18s ease; font-family:inherit; }
+  .tabs button.on { background:linear-gradient(180deg,#ffc61a,#ffb703); color:#4a3521; box-shadow:0 3px 8px rgba(255,160,0,.45); }
+  section { animation:secIn .28s ease; }
+  @keyframes secIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .detail { --c:#e23b3b; background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--c) 7%,#fff)); border:2px solid color-mix(in srgb,var(--c) 32%,#f3e3c8); border-radius:24px; padding:20px 16px 18px; margin-bottom:16px; text-align:center; box-shadow:0 10px 24px rgba(180,120,40,.14); transition:border-color .25s ease; }
+  .big { font-size:76px; font-weight:800; line-height:1.05; }
+  .big .low { font-size:46px; opacity:.72; }
+  .big.pop { animation:bigPop .35s ease; }
+  @keyframes bigPop { 0% { transform:scale(.82); } 55% { transform:scale(1.08); } 100% { transform:scale(1); } }
+  .ex { display:inline-block; font-size:20px; font-weight:700; margin:10px 0 2px; background:#fff7e8; border:1.5px solid #f3e3c8; padding:4px 16px; border-radius:999px; }
+  .ex2 { font-size:13.5px; color:#97795c; min-height:18px; margin-top:6px; }
+  .playrow { display:flex; flex-wrap:wrap; gap:9px; justify-content:center; margin-top:14px; }
+  .playrow button, .bigbtn { border:none; border-radius:999px; padding:13px 22px; font-size:15.5px; font-weight:800; cursor:pointer; font-family:inherit; background:linear-gradient(180deg,#ffc61a,#ff9e00); color:#4a3521; box-shadow:0 4px 0 #d97c06,0 8px 16px rgba(255,150,0,.35); transition:transform .08s ease,box-shadow .08s ease; }
+  .playrow button:active, .bigbtn:active { transform:translateY(3px); box-shadow:0 1px 0 #d97c06,0 4px 8px rgba(255,150,0,.30); }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; }
+  .tile { --c:#546e7a; background:#fff; background:color-mix(in srgb,var(--c) 9%,#fff); border:2px solid #eee0cb; border-color:color-mix(in srgb,var(--c) 32%,#eee0cb); border-radius:17px; padding:11px 2px 9px; text-align:center; cursor:pointer; box-shadow:0 3px 0 color-mix(in srgb,var(--c) 26%,#e8d9c3); transition:transform .1s ease,box-shadow .1s ease; }
+  .tile:active { transform:translateY(2px) scale(.97); box-shadow:0 1px 0 color-mix(in srgb,var(--c) 26%,#e8d9c3); }
+  .tile span { font-size:28px; font-weight:800; text-transform:capitalize; display:block; line-height:1; }
+  .tile small { font-size:10px; color:#97795c; display:block; margin-top:5px; white-space:nowrap; overflow:hidden; }
+  .tile.on { background:color-mix(in srgb,var(--c) 20%,#fff); border-color:var(--c); box-shadow:0 0 0 2.5px color-mix(in srgb,var(--c) 45%,transparent),0 4px 0 color-mix(in srgb,var(--c) 40%,#e8d9c3); transform:scale(1.045); }
+  .sechead { display:flex; align-items:center; gap:8px; font-weight:800; font-size:16.5px; margin:20px 2px 10px; }
+  .sechead::after { content:""; flex:1; height:2px; border-radius:2px; background:linear-gradient(90deg,#f0d9ae,transparent); }
+  .note { font-size:12.5px; color:#97795c; text-align:center; margin:14px 0; line-height:1.7; }
+  .panel { background:#fff; border:2px solid #f3e3c8; border-radius:24px; padding:20px 16px; text-align:center; box-shadow:0 10px 24px rgba(180,120,40,.14); }
+  .q { font-size:20px; font-weight:800; margin:8px 0 6px; }
+  .hud { display:flex; justify-content:space-between; align-items:center; font-size:13.5px; font-weight:700; color:#97795c; margin:2px 2px 4px; }
+  .hud .chip { background:#fff7e8; border:1.5px solid #f3e3c8; border-radius:999px; padding:3px 13px; color:#4a3521; font-size:14.5px; }
+  .hud .chip b { color:#e4572e; }
+  .choices { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin-top:16px; }
+  .choices button { --c:#546e7a; padding:13px 2px; font-size:21px; font-weight:800; font-family:inherit; border:2px solid #eee0cb; border-color:color-mix(in srgb,var(--c) 32%,#eee0cb); background:#fff; background:color-mix(in srgb,var(--c) 8%,#fff); border-radius:14px; cursor:pointer; text-transform:capitalize; box-shadow:0 3px 0 color-mix(in srgb,var(--c) 26%,#e8d9c3); transition:transform .08s ease,opacity .2s ease; }
+  .choices button:active { transform:translateY(2px); box-shadow:0 1px 0 color-mix(in srgb,var(--c) 26%,#e8d9c3); }
+  .choices button.good { background:linear-gradient(180deg,#b8ecb0,#8fe08a); border-color:#3aa655; color:#1e5c2e !important; animation:goodPop .4s ease; }
+  .choices button.bad { background:linear-gradient(180deg,#ffd9d9,#ffb8b8); border-color:#e4572e; animation:badShake .35s ease; }
+  .choices button.dim { opacity:.32; }
+  @keyframes goodPop { 0% { transform:scale(1); } 45% { transform:scale(1.16) rotate(-2deg); } 100% { transform:scale(1); } }
+  @keyframes badShake { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-4px); } 55% { transform:translateX(4px); } 80% { transform:translateX(-2px); } }
+  .review { text-align:left; font-size:14px; line-height:1.9; background:#fff7e8; border:1.5px dashed #f0d9ae; border-radius:14px; padding:10px 14px; margin-top:10px; }
   .hidden { display:none; }
-  .ghostbtn { width:100%; border:2px solid #e8d9c3; background:#fff; color:#8a7160; border-radius:999px; padding:11px; font-size:14.5px; font-weight:700; cursor:pointer; margin-top:8px; }
-  .namein { width:100%; border:2px solid #e8d9c3; border-radius:10px; padding:11px; font-size:15px; margin-top:8px; background:#fff; color:#4a3521; }
-  .rank { background:#fff; border:2px solid #eee0cb; border-radius:12px; padding:10px 12px; margin-top:10px; text-align:left; }
-  .rank .rrow { display:flex; gap:6px; padding:5px 2px; border-bottom:1px dashed #eee0cc; font-size:14.5px; align-items:baseline; }
+  .ghostbtn { width:100%; border:2px solid #ecd9b8; background:#fff; color:#8a6a45; border-radius:999px; padding:12px; font-size:14.5px; font-weight:800; cursor:pointer; margin-top:10px; font-family:inherit; box-shadow:0 3px 0 #ecd9b8; transition:transform .08s ease; }
+  .ghostbtn:active { transform:translateY(2px); box-shadow:0 1px 0 #ecd9b8; }
+  .namein { width:100%; border:2px solid #ecd9b8; border-radius:14px; padding:12px 14px; font-size:15px; margin-top:10px; background:#fffdf7; color:#4a3521; font-family:inherit; outline:none; transition:border-color .15s ease,box-shadow .15s ease; }
+  .namein:focus { border-color:#ffb703; box-shadow:0 0 0 3px rgba(255,183,3,.25); }
+  .rank { background:#fffdf7; border:2px solid #f3e3c8; border-radius:16px; padding:8px 12px; margin-top:12px; text-align:left; }
+  .rank .rrow { display:flex; gap:7px; padding:7px 6px; border-bottom:1px dashed #f0e2c8; font-size:14.5px; align-items:baseline; border-radius:9px; }
   .rank .rrow:last-child { border-bottom:none; }
-  .rank .rrow.me { background:#fff7e0; border-radius:8px; font-weight:800; }
+  .rank .rrow.me { background:linear-gradient(90deg,#fff0c9,#ffe9a8); font-weight:800; }
   .rank .pos { width:2em; text-align:right; font-weight:800; color:#e4572e; flex:none; }
+  .rank .rrow:nth-child(1) .pos { color:#d99a00; font-size:16px; }
+  .rank .rrow:nth-child(2) .pos { color:#8d99ae; }
+  .rank .rrow:nth-child(3) .pos { color:#b87333; }
   .rank .nm { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .rank .sc { flex:none; font-weight:800; }
-  .rank .dt { flex:none; color:#8a7160; font-size:12px; }
+  .rank .dt { flex:none; color:#b09468; font-size:12px; }
   #confettiCv { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:9999; }
-  .yay { animation: yayPop .65s ease; }
+  .yay { animation:yayPop .65s ease; }
   @keyframes yayPop { 0% { transform:scale(1); } 35% { transform:scale(1.22); } 100% { transform:scale(1); } }
-
   /* --- time-attack track: Pho-chan skipping from start to goal --- */
-  .track { --skip:.56s; position:relative; height:102px; border:2px solid #eee0cb; border-radius:16px; overflow:hidden; background:linear-gradient(#dff2ff,#fff6df); margin-bottom:10px; }
+  .track { --skip:.56s; position:relative; height:102px; border:2px solid #f3e3c8; border-radius:18px; overflow:hidden; background:linear-gradient(#dff2ff,#fff6df); margin-bottom:10px; }
   .track.mini { height:70px; margin:10px 0 14px; }
   .track.fast { --skip:.4s; }
   .sun { position:absolute; left:58px; top:8px; width:24px; height:24px; border-radius:50%; background:#ffd23f; box-shadow:0 0 0 7px #ffe9a8; }
@@ -136,8 +160,13 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>🔤 pho29す 完全版 ― 29音アプリ</h1>
-  <div class="sub">フォニックス29音メソッドの29音すべてを、ほんものの声で覚える完全版</div>
+  <header class="hero">
+    <div class="hero-mascot"><div class="bob"><svg viewBox="0 0 150 130" aria-hidden="true"><defs><linearGradient id="rainbowHero" x1="0" y1="0" x2="1" y2="0"><stop offset="0.00" stop-color="#e23b3b"/><stop offset="0.17" stop-color="#ef7d1a"/><stop offset="0.33" stop-color="#e3b505"/><stop offset="0.50" stop-color="#3aa655"/><stop offset="0.67" stop-color="#2f6fd0"/><stop offset="0.83" stop-color="#7c5cd6"/><stop offset="1.00" stop-color="#ef7fae"/></linearGradient></defs><g class="scarf-tail"><path d="M100 66 C 76 55, 50 62, 24 51 C 15 48, 12 58, 21 62 C 48 74, 74 80, 98 78 Z" fill="url(#rainbowHero)"/></g><g class="leg-b"><rect x="65.5" y="82" width="5.5" height="24" rx="2.7" fill="#e06f14"/><ellipse cx="76" cy="108" rx="10" ry="5.5" fill="#c7431f"/><rect x="66" y="110.5" width="20" height="3.4" rx="1.7" fill="#fff"/></g><ellipse cx="46" cy="52" rx="13" ry="6" fill="#f0a832" transform="rotate(-32 46 52)"/><ellipse cx="44" cy="64" rx="12" ry="5.5" fill="#f5b921" transform="rotate(-8 44 64)"/><ellipse cx="80" cy="60" rx="37" ry="35" fill="#ffd23f"/><ellipse cx="89" cy="76" rx="23" ry="18" fill="#fff3d6"/><path d="M74 28 Q70 15 61 13 Q70 22 70 30 Z" fill="#f0a832"/><path d="M83 25 Q84 11 77 6 Q90 12 89 25 Z" fill="#f5b921"/><path d="M92 27 Q97 15 104 13 Q97 22 97 29 Z" fill="#f0a832"/><g class="wing"><ellipse cx="61" cy="70" rx="16" ry="10" fill="#f0a832" transform="rotate(-22 61 70)"/><path d="M50 75 Q61 81 72 74" stroke="#d98a1f" stroke-width="2.4" fill="none" stroke-linecap="round"/></g><path d="M49 76 Q80 90 111 74 L109 64 Q80 78 51 66 Z" fill="url(#rainbowHero)"/><circle cx="105" cy="72" r="6.5" fill="#e23b3b"/><ellipse cx="96" cy="61" rx="7.5" ry="4.6" fill="#ff9d9d" opacity="0.65"/><g class="eye"><circle cx="97" cy="52" r="5.6" fill="#3a2a1a"/><circle cx="99" cy="50" r="2" fill="#fff"/></g><path d="M111 55 Q127 58 112 65 Q108 60 111 55 Z" fill="#ef7d1a"/><path d="M112 65 Q120 67 113 71 Q109 68 112 65 Z" fill="#e06f14"/><g class="leg-a"><rect x="83.5" y="82" width="5.5" height="24" rx="2.7" fill="#ef7d1a"/><ellipse cx="94" cy="108" rx="10.5" ry="5.8" fill="#e4572e"/><rect x="84" y="110.8" width="21" height="3.6" rx="1.8" fill="#fff"/></g></svg></div></div>
+    <div>
+      <h1><span class="brand">pho29す</span> 完全版</h1>
+      <div class="sub">フォニックス29音メソッドの29音すべてを、<br>ほんものの声で覚える完全版</div>
+    </div>
+  </header>
   <span class="badge">開発中ドラフト（未公開）</span>
 
   <div class="tabs">
@@ -153,7 +182,7 @@
       <div class="playrow" id="playrow"></div>
     </div>
     <div class="grid" id="grid"></div>
-    <div style="font-weight:800;font-size:16px;margin:18px 0 8px;">🔊 2文字の音</div>
+    <div class="sechead">🔊 2文字の音</div>
     <div class="grid" id="xgrid"></div>
     <div class="note">音声について：フォニックス音は、録音した本人の声です。</div>
   </section>
@@ -195,7 +224,7 @@
         <div class="runner" id="gRunner"><div class="shadow"></div><span class="note n1">♪</span><span class="note n2">♪</span><div class="bob"><svg viewBox="8 2 120 116" aria-hidden="true"><defs><linearGradient id="rainbowMain" x1="0" y1="0" x2="1" y2="0"><stop offset="0.00" stop-color="#e23b3b"/><stop offset="0.17" stop-color="#ef7d1a"/><stop offset="0.33" stop-color="#e3b505"/><stop offset="0.50" stop-color="#3aa655"/><stop offset="0.67" stop-color="#2f6fd0"/><stop offset="0.83" stop-color="#7c5cd6"/><stop offset="1.00" stop-color="#ef7fae"/></linearGradient></defs><g class="scarf-tail"><path d="M100 66 C 76 55, 50 62, 24 51 C 15 48, 12 58, 21 62 C 48 74, 74 80, 98 78 Z" fill="url(#rainbowMain)"/></g><g class="leg-b"><rect x="65.5" y="82" width="5.5" height="24" rx="2.7" fill="#e06f14"/><ellipse cx="76" cy="108" rx="10" ry="5.5" fill="#c7431f"/><rect x="66" y="110.5" width="20" height="3.4" rx="1.7" fill="#fff"/></g><ellipse cx="46" cy="52" rx="13" ry="6" fill="#f0a832" transform="rotate(-32 46 52)"/><ellipse cx="44" cy="64" rx="12" ry="5.5" fill="#f5b921" transform="rotate(-8 44 64)"/><ellipse cx="80" cy="60" rx="37" ry="35" fill="#ffd23f"/><ellipse cx="89" cy="76" rx="23" ry="18" fill="#fff3d6"/><path d="M74 28 Q70 15 61 13 Q70 22 70 30 Z" fill="#f0a832"/><path d="M83 25 Q84 11 77 6 Q90 12 89 25 Z" fill="#f5b921"/><path d="M92 27 Q97 15 104 13 Q97 22 97 29 Z" fill="#f0a832"/><g class="wing"><ellipse cx="61" cy="70" rx="16" ry="10" fill="#f0a832" transform="rotate(-22 61 70)"/><path d="M50 75 Q61 81 72 74" stroke="#d98a1f" stroke-width="2.4" fill="none" stroke-linecap="round"/></g><path d="M49 76 Q80 90 111 74 L109 64 Q80 78 51 66 Z" fill="url(#rainbowMain)"/><circle cx="105" cy="72" r="6.5" fill="#e23b3b"/><ellipse cx="96" cy="61" rx="7.5" ry="4.6" fill="#ff9d9d" opacity="0.65"/><g class="eye"><circle cx="97" cy="52" r="5.6" fill="#3a2a1a"/><circle cx="99" cy="50" r="2" fill="#fff"/></g><path d="M111 55 Q127 58 112 65 Q108 60 111 55 Z" fill="#ef7d1a"/><path d="M112 65 Q120 67 113 71 Q109 68 112 65 Z" fill="#e06f14"/><g class="leg-a"><rect x="83.5" y="82" width="5.5" height="24" rx="2.7" fill="#ef7d1a"/><ellipse cx="94" cy="108" rx="10.5" ry="5.8" fill="#e4572e"/><rect x="84" y="110.8" width="21" height="3.6" rx="1.8" fill="#fff"/></g></svg></div></div>
         <div class="timepill" id="gTimePill">⏱️ <span id="gTime">60</span>秒</div><div class="goalbadge">🎉 ゴール！</div>
       </div>
-      <div class="hud"><span>スコア <span id="gScore">0</span></span><span>フォーちゃん、ゴールまでスキップ！</span></div>
+      <div class="hud"><span class="chip">スコア <b id="gScore">0</b></span><span>フォーちゃん、ゴールまでスキップ！</span></div>
       <div class="q" id="gQ"></div>
       <button class="bigbtn" onclick="replayQ()">🔊 もう1回聞く</button>
       <div class="choices" id="gChoices"></div>
@@ -241,7 +270,7 @@ let cur = byLetter['a'];
 const grid = document.getElementById('grid');
 LETTERS.forEach(L => {
   const t = document.createElement('div');
-  t.className = 'tile'; t.id = 'tile-' + L.letter;
+  t.className = 'tile'; t.id = 'tile-' + L.letter; t.style.setProperty('--c', L.color);
   t.innerHTML = '<span style="color:' + L.color + '">' + L.letter + '</span><small>' + L.emoji + ' ' + L.word + '</small>';
   t.onclick = () => select(L, true);
   grid.appendChild(t);
@@ -250,7 +279,10 @@ function select(L, play) {
   cur = L;
   document.querySelectorAll('.tile').forEach(t => t.classList.remove('on'));
   document.getElementById('tile-' + L.letter).classList.add('on');
-  document.getElementById('bigLetter').innerHTML = '<span style="color:' + L.color + '">' + L.letter.toUpperCase() + '<span class="low">' + L.letter + '</span></span>';
+  const bl = document.getElementById('bigLetter');
+  bl.innerHTML = '<span style="color:' + L.color + '">' + L.letter.toUpperCase() + '<span class="low">' + L.letter + '</span></span>';
+  document.querySelector('.detail').style.setProperty('--c', L.color);
+  bl.classList.remove('pop'); void bl.offsetWidth; bl.classList.add('pop');
   document.getElementById('exEmoji').textContent = L.emoji;
   document.getElementById('exWord').textContent = L.word;
   document.getElementById('ex2').textContent = L.word2 ? ('もう1つの文字音： ' + L.emoji2 + ' ' + L.word2) : '';
@@ -271,7 +303,7 @@ select(cur, false);
 const xgrid = document.getElementById('xgrid');
 EXTRAS.forEach(E => {
   const d = document.createElement('div');
-  d.className = 'tile'; d.id = 'xtile-' + E.key;
+  d.className = 'tile'; d.id = 'xtile-' + E.key; d.style.setProperty('--c', E.color);
   d.innerHTML = '<span style="color:' + E.color + '">' + (E.labelHtml || E.label) + '</span><small>' + E.emoji + ' ' + (E.wordHtml || E.word) + '</small>';
   d.onclick = () => selectExtra(E, true);
   xgrid.appendChild(d);
@@ -279,7 +311,10 @@ EXTRAS.forEach(E => {
 function selectExtra(E, play) {
   document.querySelectorAll('.tile').forEach(t => t.classList.remove('on'));
   document.getElementById('xtile-' + E.key).classList.add('on');
-  document.getElementById('bigLetter').innerHTML = '<span style="color:' + E.color + '">' + (E.labelHtml || E.label) + '</span>';
+  const bl2 = document.getElementById('bigLetter');
+  bl2.innerHTML = '<span style="color:' + E.color + '">' + (E.labelHtml || E.label) + '</span>';
+  document.querySelector('.detail').style.setProperty('--c', E.color);
+  bl2.classList.remove('pop'); void bl2.offsetWidth; bl2.classList.add('pop');
   document.getElementById('exEmoji').textContent = E.emoji;
   document.getElementById('exWord').innerHTML = E.wordHtml || E.word;
   document.getElementById('ex2').textContent = '2つの文字で1つの音です';
@@ -348,7 +383,7 @@ function nextQ() {
 }
 function addChoice(gid, disp, color) {
   const b = document.createElement('button');
-  b.innerHTML = disp; b.style.color = color; b.dataset.gid = gid;
+  b.innerHTML = disp; b.style.color = color; b.style.setProperty('--c', color); b.dataset.gid = gid;
   b.onclick = () => pick(b, gid);
   document.getElementById('gChoices').appendChild(b);
 }
