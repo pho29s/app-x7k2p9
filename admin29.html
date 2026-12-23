@@ -43,6 +43,21 @@
       <h3 style="margin:4px 0 8px;">アカウントべつ</h3>
       <div id="accounts">読み込み中…</div>
     </div>
+    <div class="card">
+      <h3 style="margin:4px 0 8px;">🔑 購入コード（完全版アプリ）</h3>
+      <div class="sub" style="margin-bottom:10px;">コードは平文では保存されません（ハッシュのみ）。発行した直後に表示されるコードをコピーして、購入者へ渡してください。後から平文は見られません。</div>
+      <div class="ctl">
+        <input id="codeNote" placeholder="メモ（例：CAMPFIRE 〇〇さん）" style="width:240px;">
+        <input id="codeCount" type="number" value="1" min="1" max="50" style="width:64px;">
+        <button id="issueBtn">コードを発行</button>
+      </div>
+      <div id="issuedBox" style="margin-top:10px;"></div>
+      <div id="codesList" style="margin-top:12px;">読み込み中…</div>
+    </div>
+    <div class="card">
+      <h3 style="margin:4px 0 8px;">購入済みアカウント</h3>
+      <div id="entList">読み込み中…</div>
+    </div>
     <button class="ghost" id="logoutBtn">ログアウト</button>
   </div>
 </div>
@@ -82,6 +97,7 @@ auth.onAuthStateChanged(async user => {
   $('loginBox').style.display = 'none';
   $('main').style.display = 'block';
   loadData();
+  loadCodes();
 });
 
 document.addEventListener('click', async e => {
@@ -108,6 +124,95 @@ document.addEventListener('click', async e => {
     loadData();
   } catch (err) { alert('できませんでした：' + err.message); }
 });
+
+
+/* ---------- 購入コード発行 ---------- */
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 紛らわしい文字（I,L,O,0,1）を除外
+function genCode() {
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  const chars = Array.from(bytes).map(b => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('');
+  return 'PHO29-' + chars.slice(0, 4) + '-' + chars.slice(4, 8) + '-' + chars.slice(8, 12);
+}
+async function sha256HexAdmin(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function normCodeAdmin(raw) { return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+$('issueBtn').onclick = async () => {
+  const note = ($('codeNote').value || '').trim().slice(0, 100);
+  const count = Math.max(1, Math.min(50, parseInt($('codeCount').value, 10) || 1));
+  $('issueBtn').disabled = true;
+  const issued = [];
+  try {
+    for (let i = 0; i < count; i++) {
+      const code = genCode();
+      const hash = await sha256HexAdmin(normCodeAdmin(code));
+      await db.collection('codes29').doc(hash).set({
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        usedBy: null, usedAt: null, note: note
+      });
+      issued.push(code);
+    }
+    $('issuedBox').innerHTML = '<div class="card" style="background:#fdf6e3;margin:0;">' +
+      '<b>発行したコード（この画面を離れると平文は見られません）</b><br>' +
+      issued.map(c => '<code style="font-size:16px;font-weight:700;">' + esc(c) + '</code> ' +
+        '<button class="ghost" data-copy="' + esc(c) + '" style="padding:3px 10px;font-size:12px;">コピー</button>').join('<br>') + '</div>';
+    loadCodes();
+  } catch (e) {
+    $('issuedBox').innerHTML = '<span class="err">発行できませんでした：' + esc(e.message) + '</span>';
+  } finally { $('issueBtn').disabled = false; }
+};
+document.addEventListener('click', async e => {
+  const cp = e.target.closest('button[data-copy]');
+  if (cp) {
+    try { await navigator.clipboard.writeText(cp.getAttribute('data-copy')); cp.textContent = 'コピー済み✓'; }
+    catch (err) { cp.textContent = 'コピー失敗'; }
+    return;
+  }
+  const del = e.target.closest('button[data-delcode]');
+  if (del) {
+    if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = '本当に削除する？'; return; }
+    try { await db.collection('codes29').doc(del.getAttribute('data-delcode')).delete(); loadCodes(); }
+    catch (err) { alert('削除できませんでした：' + err.message); }
+    return;
+  }
+  const rev = e.target.closest('button[data-revoke]');
+  if (rev) {
+    if (!rev.dataset.armed) { rev.dataset.armed = '1'; rev.textContent = '本当に取り消す？'; return; }
+    try { await db.collection('entitlements29').doc(rev.getAttribute('data-revoke')).delete(); loadCodes(); }
+    catch (err) { alert('取り消せませんでした：' + err.message); }
+  }
+});
+async function loadCodes() {
+  try {
+    const [cs, es] = await Promise.all([db.collection('codes29').get(), db.collection('entitlements29').get()]);
+    const codes = [];
+    cs.forEach(d => codes.push({ id: d.id, ...d.data() }));
+    codes.sort((a, b) => ((b.createdAt && b.createdAt.toMillis()) || 0) - ((a.createdAt && a.createdAt.toMillis()) || 0));
+    const unused = codes.filter(c => !c.usedBy).length;
+    $('codesList').innerHTML = codes.length
+      ? '<div class="sub">全' + codes.length + '件（未使用 ' + unused + '件／使用済み ' + (codes.length - unused) + '件）</div>' +
+        '<table><tr><th>状態</th><th>メモ</th><th>発行日</th><th>使用者</th><th>操作</th></tr>' + codes.map(c =>
+          '<tr><td>' + (c.usedBy ? '<span class="muted">使用済み</span>' : '<b style="color:#2e7d32;">未使用</b>') + '</td>' +
+          '<td>' + esc(c.note || '（メモなし）') + '<br><span class="muted" style="font-size:11px;">#' + esc(c.id.slice(0, 8)) + '</span></td>' +
+          '<td>' + (c.createdAt ? (c.createdAt.toDate().getMonth() + 1) + '/' + c.createdAt.toDate().getDate() : '―') + '</td>' +
+          '<td>' + (c.usedBy ? esc(c.usedBy.slice(0, 8)) + '…' + (c.usedAt ? '<br><span class="muted">' + (c.usedAt.toDate().getMonth() + 1) + '/' + c.usedAt.toDate().getDate() + '</span>' : '') : '―') + '</td>' +
+          '<td class="ctl">' + (c.usedBy ? '' : '<button class="ghost" data-delcode="' + esc(c.id) + '">削除</button>') + '</td></tr>').join('') + '</table>'
+      : '<span class="muted">まだコードがありません。上のボタンから発行してください。</span>';
+    const ents = [];
+    es.forEach(d => ents.push({ id: d.id, ...d.data() }));
+    ents.sort((a, b) => ((b.ts && b.ts.toMillis()) || 0) - ((a.ts && a.ts.toMillis()) || 0));
+    $('entList').innerHTML = ents.length
+      ? '<table><tr><th>メールアドレス</th><th>登録日</th><th>操作</th></tr>' + ents.map(en =>
+          '<tr><td>' + esc(en.email || '（不明）') + '<br><span class="muted" style="font-size:11px;">' + esc(en.id.slice(0, 8)) + '…</span></td>' +
+          '<td>' + (en.ts ? (en.ts.toDate().getMonth() + 1) + '/' + en.ts.toDate().getDate() : '―') + '</td>' +
+          '<td class="ctl"><button class="ghost" data-revoke="' + esc(en.id) + '">権限を取り消す</button></td></tr>').join('') + '</table>'
+      : '<span class="muted">まだ購入済みアカウントがありません。</span>';
+  } catch (e) {
+    $('codesList').innerHTML = '<span class="err">読み込めませんでした：' + esc(e.message) + '</span>';
+  }
+}
 
 async function loadData() {
   try {
