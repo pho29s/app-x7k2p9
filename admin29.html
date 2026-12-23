@@ -6,29 +6,64 @@
 <meta name="robots" content="noindex, nofollow">
 <title>pho29す 完全版 開発者用ダッシュボード</title>
 <style>
-  body { font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; margin: 0; background: #fdf8f2; color: #3a2c22; }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 16px; }
-  h1 { font-size: 20px; margin: 8px 0 4px; }
-  .sub { color: #8a7160; font-size: 13px; margin-bottom: 14px; }
-  button { background: #e4572e; color: #fff; border: 0; border-radius: 10px; padding: 10px 18px; font-size: 15px; font-weight: 700; cursor: pointer; }
-  button.ghost { background: #fff; color: #e4572e; border: 2px solid #e4572e; }
-  .card { background: #fff; border-radius: 14px; padding: 14px; margin: 12px 0; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #f0e4d8; vertical-align: top; }
-  th { color: #8a7160; font-size: 12px; }
-  .days span { display: inline-block; background: #fdf0e6; border-radius: 8px; padding: 2px 7px; margin: 1px 2px; font-size: 12px; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; margin: 0; color: #3a2c22;
+    background: #fdf8f2 radial-gradient(#f3e2cd 2.2px, transparent 2.3px); background-size: 26px 26px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 14px 14px 40px; }
+  .hero { background: linear-gradient(92deg,#e4572e,#ff8a00 55%,#ffb703); color: #fff; border-radius: 22px;
+    padding: 20px 18px 16px; box-shadow: 0 6px 0 #c2431f, 0 12px 24px rgba(196,67,31,.25); margin-bottom: 16px; }
+  .hero h1 { font-size: 21px; margin: 0 0 6px; line-height: 1.35; }
+  .hero .sub { color: rgba(255,255,255,.92); font-size: 13px; line-height: 1.6; margin: 0; overflow-wrap: anywhere; }
+  .dots { display: flex; gap: 6px; margin-bottom: 10px; }
+  .dots i { width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: inset 0 -3px 0 rgba(0,0,0,.15); }
+  .dots i:nth-child(1){background:#e63946}.dots i:nth-child(2){background:#ff8a00}.dots i:nth-child(3){background:#ffb703}
+  .dots i:nth-child(4){background:#2a9d4a}.dots i:nth-child(5){background:#1d9bf0}.dots i:nth-child(6){background:#4361ee}
+  .dots i:nth-child(7){background:#8338ec}
+  .sub { color: #8a7160; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+  button { background: linear-gradient(180deg,#ff7a3d,#e4572e); color: #fff; border: 0; border-radius: 14px;
+    padding: 11px 18px; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #b23c1a; }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 #b23c1a; }
+  button:disabled { opacity: .55; }
+  button.ghost { background: #fff; color: #e4572e; border: 2px solid #f2b79c; box-shadow: 0 3px 0 #f2d5c4; }
+  .card { background: #fff; border-radius: 20px; padding: 16px; margin: 14px 0;
+    box-shadow: 0 3px 0 #f0e0cc, 0 10px 22px rgba(120,80,40,.08); overflow-wrap: anywhere; }
+  .card h3 { margin: 0 0 10px; font-size: 16px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; }
+  .stat { flex: 1 1 100px; background: #fdf3e7; border-radius: 16px; padding: 12px 10px; text-align: center; }
+  .stat b { display: block; font-size: 24px; color: #e4572e; line-height: 1.2; }
+  .stat span { font-size: 12px; color: #8a7160; font-weight: 700; }
+  .tbl { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 480px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #f6ead9; vertical-align: top; overflow-wrap: anywhere; }
+  th { color: #8a7160; font-size: 12px; white-space: nowrap; }
+  .days span { display: inline-block; background: #fdf0e6; border-radius: 999px; padding: 2px 9px; margin: 1px 2px; font-size: 12px; white-space: nowrap; }
   .err { color: #c0392b; font-weight: 700; }
-  .banbadge { display: inline-block; background: #c0392b; color: #fff; border-radius: 8px; padding: 2px 8px; font-size: 12px; font-weight: 700; }
+  .banbadge { display: inline-block; background: #c0392b; color: #fff; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; }
   .banrow { background: #fdf0ef; }
-  .ctl button { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; margin: 2px 2px 2px 0; }
-  .ctl input { padding: 5px 8px; font-size: 12.5px; border: 1px solid #ddd; border-radius: 8px; width: 150px; margin: 2px 2px 2px 0; }
+  .ctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ctl button { padding: 7px 12px; font-size: 12.5px; border-radius: 10px; box-shadow: 0 3px 0 #b23c1a; }
+  .ctl button.ghost { box-shadow: 0 3px 0 #f2d5c4; }
+  .ctl input { padding: 9px 10px; font-size: 14px; border: 2px solid #f0ddc8; border-radius: 12px; min-width: 0; flex: 1 1 150px; }
+  .ctl input[type=number] { flex: 0 1 84px; }
+  td.ctl { display: table-cell; }
+  td.ctl button, td.ctl input { margin: 2px 2px 2px 0; }
+  td.ctl input { width: 140px; max-width: 100%; }
   .muted { color: #8a7160; }
+  code { overflow-wrap: anywhere; }
+  @media (max-width: 560px) {
+    .hero h1 { font-size: 18px; }
+    .card { padding: 14px 12px; border-radius: 18px; }
+    table { min-width: 440px; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>📊 pho29す 完全版（29音）開発者用ダッシュボード</h1>
-  <div class="sub">完全版専用のアカウント・ランキングです（無料版ABC26とは別々）。開発者（gyushin.official@gmail.com）のGoogleアカウントでログインしたときだけ、中身が見られます。</div>
+  <div class="hero">
+    <div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>📊 pho29す 完全版 開発者用ダッシュボード</h1>
+    <p class="sub">完全版専用のアカウント・ランキングです（無料版ABC26とは別々）。開発者のGoogleアカウントでログインしたときだけ、中身が見られます。</p>
+  </div>
   <div id="loginBox">
     <button id="loginBtn">Googleでログイン</button>
     <div class="msg muted" id="loginMsg" style="margin-top:8px;"></div>
@@ -47,8 +82,8 @@
       <h3 style="margin:4px 0 8px;">🔑 購入コード（完全版アプリ）</h3>
       <div class="sub" style="margin-bottom:10px;">コードは平文では保存されません（ハッシュのみ）。発行した直後に表示されるコードをコピーして、購入者へ渡してください。後から平文は見られません。</div>
       <div class="ctl">
-        <input id="codeNote" placeholder="メモ（例：CAMPFIRE 〇〇さん）" style="width:240px;">
-        <input id="codeCount" type="number" value="1" min="1" max="50" style="width:64px;">
+        <input id="codeNote" placeholder="メモ（例：CAMPFIRE 〇〇さん）">
+        <input id="codeCount" type="number" value="1" min="1" max="50">
         <button id="issueBtn">コードを発行</button>
       </div>
       <div id="issuedBox" style="margin-top:10px;"></div>
@@ -193,21 +228,21 @@ async function loadCodes() {
     const unused = codes.filter(c => !c.usedBy).length;
     $('codesList').innerHTML = codes.length
       ? '<div class="sub">全' + codes.length + '件（未使用 ' + unused + '件／使用済み ' + (codes.length - unused) + '件）</div>' +
-        '<table><tr><th>状態</th><th>メモ</th><th>発行日</th><th>使用者</th><th>操作</th></tr>' + codes.map(c =>
+        '<div class="tbl"><table><tr><th>状態</th><th>メモ</th><th>発行日</th><th>使用者</th><th>操作</th></tr>' + codes.map(c =>
           '<tr><td>' + (c.usedBy ? '<span class="muted">使用済み</span>' : '<b style="color:#2e7d32;">未使用</b>') + '</td>' +
           '<td>' + esc(c.note || '（メモなし）') + '<br><span class="muted" style="font-size:11px;">#' + esc(c.id.slice(0, 8)) + '</span></td>' +
           '<td>' + (c.createdAt ? (c.createdAt.toDate().getMonth() + 1) + '/' + c.createdAt.toDate().getDate() : '―') + '</td>' +
           '<td>' + (c.usedBy ? esc(c.usedBy.slice(0, 8)) + '…' + (c.usedAt ? '<br><span class="muted">' + (c.usedAt.toDate().getMonth() + 1) + '/' + c.usedAt.toDate().getDate() + '</span>' : '') : '―') + '</td>' +
-          '<td class="ctl">' + (c.usedBy ? '' : '<button class="ghost" data-delcode="' + esc(c.id) + '">削除</button>') + '</td></tr>').join('') + '</table>'
+          '<td class="ctl">' + (c.usedBy ? '' : '<button class="ghost" data-delcode="' + esc(c.id) + '">削除</button>') + '</td></tr>').join('') + '</table></div>'
       : '<span class="muted">まだコードがありません。上のボタンから発行してください。</span>';
     const ents = [];
     es.forEach(d => ents.push({ id: d.id, ...d.data() }));
     ents.sort((a, b) => ((b.ts && b.ts.toMillis()) || 0) - ((a.ts && a.ts.toMillis()) || 0));
     $('entList').innerHTML = ents.length
-      ? '<table><tr><th>メールアドレス</th><th>登録日</th><th>操作</th></tr>' + ents.map(en =>
+      ? '<div class="tbl"><table><tr><th>メールアドレス</th><th>登録日</th><th>操作</th></tr>' + ents.map(en =>
           '<tr><td>' + esc(en.email || '（不明）') + '<br><span class="muted" style="font-size:11px;">' + esc(en.id.slice(0, 8)) + '…</span></td>' +
           '<td>' + (en.ts ? (en.ts.toDate().getMonth() + 1) + '/' + en.ts.toDate().getDate() : '―') + '</td>' +
-          '<td class="ctl"><button class="ghost" data-revoke="' + esc(en.id) + '">権限を取り消す</button></td></tr>').join('') + '</table>'
+          '<td class="ctl"><button class="ghost" data-revoke="' + esc(en.id) + '">権限を取り消す</button></td></tr>').join('') + '</table></div>'
       : '<span class="muted">まだ購入済みアカウントがありません。</span>';
   } catch (e) {
     $('codesList').innerHTML = '<span class="err">読み込めませんでした：' + esc(e.message) + '</span>';
@@ -238,16 +273,16 @@ async function loadData() {
     const todayKey = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
     const todayPlays = rows.reduce((a, r) => a + ((r.usage || {})[todayKey] || 0), 0);
     const banCount = rows.filter(r => r.ban).length;
-    $('summary').innerHTML = 'アカウント数：<b>' + rows.length + '</b>　／　タイムアタック合計：<b>' + totalPlays + ' 回</b>　／　今日：<b>' + todayPlays + ' 回</b>' + (banCount ? '　／　<span class="err">利用停止中：' + banCount + ' 件</span>' : '');
+    $('summary').innerHTML = '<div class="stats"><div class="stat"><b>' + rows.length + '</b><span>アカウント数</span></div><div class="stat"><b>' + totalPlays + '</b><span>タイムアタック合計（回）</span></div><div class="stat"><b>' + todayPlays + '</b><span>今日（回）</span></div>' + (banCount ? '<div class="stat"><b style="color:#c0392b;">' + banCount + '</b><span>利用停止中（件）</span></div>' : '') + '</div>';
     const daily = {};
     rows.forEach(r => Object.keys(r.usage).forEach(k => { daily[k] = (daily[k] || 0) + r.usage[k]; }));
     const dkeys = Object.keys(daily).sort().reverse().slice(0, 14);
     $('daily').innerHTML = dkeys.length
-      ? '<table><tr><th>日</th><th>遊んだ回数</th><th>人数</th></tr>' + dkeys.map(k =>
-          '<tr><td>' + full(k) + '</td><td>' + daily[k] + ' 回</td><td>' + rows.filter(r => r.usage[k]).length + ' 人</td></tr>').join('') + '</table>'
+      ? '<div class="tbl"><table><tr><th>日</th><th>遊んだ回数</th><th>人数</th></tr>' + dkeys.map(k =>
+          '<tr><td>' + full(k) + '</td><td>' + daily[k] + ' 回</td><td>' + rows.filter(r => r.usage[k]).length + ' 人</td></tr>').join('') + '</table></div>'
       : '<span class="muted">まだ記録がありません。</span>';
     $('accounts').innerHTML = rows.length
-      ? '<table><tr><th>名前</th><th>ベスト記録</th><th>使った日（回数）</th><th>合計</th><th>最後に使った日</th><th>操作</th></tr>' + rows.map(r =>
+      ? '<div class="tbl"><table><tr><th>名前</th><th>ベスト記録</th><th>使った日（回数）</th><th>合計</th><th>最後に使った日</th><th>操作</th></tr>' + rows.map(r =>
           '<tr' + (r.ban ? ' class="banrow"' : '') + '><td><b>' + esc(r.name || '（ニックネーム未設定）') + '</b>' + (r.ban ? '<br><span class="banbadge">利用停止中</span><br><span class="err">理由：' + esc(r.ban.reason || '（未記入）') + '</span>' : '') + '</td>' +
           '<td>' + (r.best ? '正解' + r.best.correct + '・ミス' + r.best.wrong + '・<b>' + r.best.score + '点</b>' : '<span class="muted">まだなし</span>') + '</td>' +
           '<td class="days">' + (r.days.length ? r.days.map(k => '<span>' + md(k) + '：' + r.usage[k] + '回</span>').join('') : '<span class="muted">なし</span>') + '</td>' +
@@ -256,7 +291,7 @@ async function loadData() {
           '<td class="ctl">' + (r.ban
             ? '<button data-act="unban" data-uid="' + r.id + '">停止を解除</button>'
             : '<input id="reason-' + r.id + '" placeholder="停止の理由"><button data-act="ban" data-uid="' + r.id + '" data-name="' + esc(r.name || '') + '">利用停止にする</button>')
-          + (r.best ? '<button class="ghost" data-act="delbest" data-uid="' + r.id + '">ランキング記録を削除</button>' : '') + '</td></tr>').join('') + '</table>'
+          + (r.best ? '<button class="ghost" data-act="delbest" data-uid="' + r.id + '">ランキング記録を削除</button>' : '') + '</td></tr>').join('') + '</table></div>'
       : '<span class="muted">まだアカウントがありません。</span>';
   } catch (e) {
     $('summary').innerHTML = '<span class="err">読み込めませんでした：' + esc(e.message) + '</span>';
